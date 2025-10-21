@@ -1,0 +1,184 @@
+import discord 
+from discord.ext import commands 
+from settings import settings  
+
+# Crear un objeto Intents para especificar los permisos del bot
+intents = discord.Intents.default()  # Crear un objeto de intents con permisos básicos
+intents.message_content = True  # Habilitar el permiso para leer el contenido de los mensajes
+
+# Crear una instancia del bot con el prefijo de comando "$" y los intents especificados
+bot = commands.Bot(command_prefix="#", intents=intents)
+
+clasificacion_residuos = {
+    "botella de plástico": {
+        "contenedor": "Contenedor amarillo (plásticos y envases).",
+        "tipo": "♻️ Reciclable",
+        "reutilizacion": "Con el plástico reciclado se pueden fabricar fundas de teléfono, ropa deportiva, botellas nuevas o incluso muebles."
+    },
+    "papel usado": {
+        "contenedor": "Contenedor azul (papel y cartón).",
+        "tipo": "♻️ Reciclable",
+        "reutilizacion": "El papel reciclado se usa para fabricar nuevos cuadernos, cajas, servilletas o cartón corrugado."
+    },
+    "manzana": {
+        "contenedor": "Contenedor verde o marrón (residuos orgánicos).",
+        "tipo": "🌱 Orgánico",
+        "reutilizacion": "Los desechos orgánicos se pueden usar para hacer compost o abono natural para plantas."
+    },
+    "pilas": {
+        "contenedor": "Punto limpio o tienda especializada en reciclaje de pilas.",
+        "tipo": "⚠️ Peligroso / No reciclable en casa",
+        "reutilizacion": "Las pilas deben tratarse en centros especiales para recuperar metales como el litio o el níquel."
+    },
+    "vidrio": {
+        "contenedor": "Contenedor verde (vidrio).",
+        "tipo": "♻️ Reciclable",
+        "reutilizacion": "El vidrio se puede fundir y reutilizar infinitas veces para crear nuevas botellas, frascos o incluso materiales de construcción."
+    },
+    "lata": {
+        "contenedor": "Contenedor amarillo (envases metálicos).",
+        "tipo": "♻️ Reciclable",
+        "reutilizacion": "Las latas recicladas sirven para crear bicicletas, herramientas o piezas de automóviles."
+    },
+    "carton": {
+        "contenedor": "Contenedor azul (papel y cartón).",
+        "tipo": "♻️ Reciclable",
+        "reutilizacion": "El cartón reciclado se usa para fabricar empaques, cuadernos y cajas nuevas."
+    },
+    "ropa vieja": {
+        "contenedor": "Contenedor o punto de recogida textil.",
+        "tipo": "♻️ Reutilizable",
+        "reutilizacion": "La ropa puede donarse o transformarse en trapos, mantas o materiales para aislamiento térmico."
+    },
+    "aceite usado": {
+        "contenedor": "Punto limpio o contenedor de aceite usado.",
+        "tipo": "⚠️ Peligroso / No tirar al desagüe",
+        "reutilizacion": "El aceite reciclado puede convertirse en biodiésel o jabones ecológicos."
+    },
+    "restos de comida": {
+        "contenedor": "Contenedor orgánico (verde o marrón).",
+        "tipo": "🌱 Orgánico",
+        "reutilizacion": "Puedes usar los restos de comida para compostaje y abonar tus plantas o huerto."
+    },
+    "caja de pizza": {
+        "contenedor": "Contenedor azul solo si está limpia; si tiene grasa, contenedor orgánico.",
+        "tipo": "♻️ Parcialmente reciclable",
+        "reutilizacion": "Las cajas limpias se reciclan; las grasientas se compostan o usan para hacer papel reciclado artesanal."
+    },
+    "cepillo de dientes": {
+        "contenedor": "Basura no reciclable (gris o negro).",
+        "tipo": "🚫 No reciclable",
+        "reutilizacion": "Puedes reutilizarlo para limpiar esquinas, zapatillas o teclados antes de desecharlo."
+    }
+}
+
+@bot.event
+async def on_ready():
+    print(f"{bot.user} se ha conectado a Discord!")  # Imprimir un mensaje en la consola indicando que el bot está listo
+
+@bot.command('cuidado')
+async def cuidado(ctx, opcion: int = None):
+
+    # Si no se elige ninguna opción, mostrar las opciones disponibles
+    if opcion is None:
+        mensaje = (
+            "🧠 **¿Cuál de estas malas practicas tienes más a menudo en tu día a día que afectan al medio ambiente?**\n"
+            "1️⃣ Dejar el grifo del lavaplatos abierto\n"
+            "2️⃣ Dejar la basura en cualquier parte\n"
+            "3️⃣ No apagar los electrodomésticos u otro aparato que requiera de energía cuando nadie los está usando\n"
+            "4️⃣ Uso excesivo de pesticidas y fertilizantes químicos en casa (matamosquitos, venenos, etc).\n"
+            "5️⃣ Usar el carro para trayectos cortos en lugar de caminar o usar bicicleta.\n"
+            "6️⃣ Comprar productos con exceso de empaque o envases no reciclables.\n"
+            "7️⃣ No reutilizar bolsas de plástico o usar bolsas de un solo uso.\n"
+            "8️⃣ No reciclar ni separar correctamente los residuos.\n"
+            "9️⃣ Ninguno de los anteriores\n\n"
+            "👉 Escribe el número usando el comando, por ejemplo:\n"
+            "`#cuidado 1`"
+        )
+        await ctx.send(mensaje)
+        return
+    # Responder según la opción elegida
+    if opcion == 1:
+        await ctx.send("💧 Trata de cerrar el grifo mientras enjabonas los platos y solo ábrelo para enjuagar. Así ahorras una gran cantidad de agua cada día. También puedes usar una tina o recipiente con agua para enjuagar varios utensilios a la vez.")
+    elif opcion == 2:
+        await ctx.send("🚮 Siempre lleva tus desechos hasta un basurero o guárdalos hasta encontrar uno. Tirar basura en la calle, parques o ríos contamina el entorno y afecta a los animales. Mantener los espacios limpios mejora la salud y la imagen del lugar.")
+    elif opcion == 3:
+        await ctx.send("⚡ Apaga y desconecta los aparatos eléctricos cuando no los estés utilizando. Muchos siguen consumiendo energía incluso en modo “reposo”. Esto no solo reduce tu consumo eléctrico, sino también las emisiones de gases contaminantes que provienen de la producción de energía.")
+    elif opcion == 4:
+        await ctx.send("🌱 Evita usar químicos fuertes en casa. En su lugar, prueba soluciones naturales como vinagre, ajo o jabón biodegradable. Los pesticidas contaminan el suelo, el agua y pueden afectar la salud de las personas y los animales.")
+
+    elif opcion == 5:
+        await ctx.send("🚲 Cuando debas hacer recorridos cortos, prefiere caminar, usar la bicicleta o el transporte público. Esto ayuda a disminuir la contaminación del aire, reduce el tráfico y mejora tu salud al mantenerte más activo.")
+
+    elif opcion == 6:
+        await ctx.send("📦 Elige productos con menos envoltorios o que usen materiales reciclables. Evita los empaques plásticos innecesarios y prefiere los que vienen en vidrio, cartón o papel. Así ayudas a disminuir la cantidad de basura que llega a los vertederos.")
+
+    elif opcion == 7:
+        await ctx.send("🛍️ Lleva tus propias bolsas de tela o reutiliza las que ya tienes. Las bolsas plásticas tardan cientos de años en degradarse y muchas terminan en el mar, afectando a los animales. Usar bolsas reutilizables es una forma sencilla y efectiva de cuidar el planeta.")
+
+    elif opcion == 8:
+        await ctx.send("♻️ Aprende a separar los residuos en orgánicos, reciclables y no reciclables. Deposítalos en los contenedores adecuados y asegúrate de limpiar los envases antes de reciclarlos. De esta manera, ayudas a reducir la contaminación y permites que los materiales puedan aprovecharse de nuevo. ¿Quieres que te ayude a clasificar varios objetos en reciclables y no reciclables?\n"
+                       "👉 Responde con `#reciclaje si` o `#reciclaje no`.")
+        
+    elif opcion == 9:
+        await ctx.send(" 🌟 ¡Excelente, sigue cuidando el medio ambiente!")
+
+    else:
+        await ctx.send("❌ Opción no válida. Usa `#cuidado` para ver las opciones disponibles.")
+
+@bot.command('reciclaje')
+async def reciclaje(ctx, respuesta: str = None):
+    if respuesta is None:
+        await ctx.send(
+            "🌍 Escribe `#reciclaje si` si quieres clasificar materiales, o `$reciclaje no` para salir."
+        )
+        return
+
+    if respuesta.lower() == "si":
+        materiales = ", ".join(clasificacion_residuos.keys())
+        await ctx.send(
+            f"🔎 Perfecto. Puedes clasificar los siguientes materiales:\n"
+            f"**{materiales}**\n\n"
+            "👉 Usa el comando `$clasificar <nombre del material>` para conocer cómo reciclarlo.\n"
+            "Ejemplo: `#clasificar botella de plástico`"
+        )
+
+    elif respuesta.lower() == "no":
+        await ctx.send(
+            "👍 Está bien, cuando quieras aprender más sobre reciclaje puedes usar el comando `$reciclaje` nuevamente."
+        )
+    else:
+        await ctx.send("❌ Respuesta no válida. Escribe `$reciclaje si` o `$reciclaje no`.")
+
+@bot.command('clasificar')
+async def clasificar(ctx, *, material: str = None):
+    if material is None:
+        materiales = ", ".join(clasificacion_residuos.keys())
+        await ctx.send(
+            f"🔎 Por favor, escribe el material que quieres clasificar.\n"
+            f"Ejemplo: `#clasificar botella de plástico`\n\n"
+            f"📋 Materiales disponibles:\n**{materiales}**"
+        )
+        return
+
+    material = material.lower().strip()
+
+    if material in clasificacion_residuos:
+        info = clasificacion_residuos[material]
+        mensaje = (
+            f"🔍 **Clasificación de '{material}'**\n\n"
+            f"🗑️ {info['contenedor']}\n"
+            f"📘 Tipo: {info['tipo']}\n"
+        )
+        if info["tipo"] != "🌱 Orgánico":
+            mensaje += f"💡 {info['reutilizacion']}"
+        else:
+            mensaje += f"🌿 {info['reutilizacion']}"
+
+        await ctx.send(mensaje)
+    else:
+        await ctx.send("❌ No reconozco ese material. Usa `#clasificar` para ver la lista completa.")
+
+# Iniciar el bot con el token especificado en el archivo de configuración settings.py
+
+bot.run(settings["TOKEN"])  # Ejecutar el bot utilizando el token
